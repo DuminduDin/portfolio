@@ -1592,14 +1592,14 @@
 .home.hero-enhanced.hero-v12 .hero-v12-art-header {
   display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
   padding:16px 22px;border-bottom:1px solid #b6f98a20;
-  color:#b6f98a;font:600 11px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.1em;
+  color:#39ff14;font:600 11px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.1em;
 }
-.home.hero-enhanced.hero-v12 .hero-v12-art-header i { display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;background:#b6f98a;box-shadow:0 0 9px #b6f98a;animation:heroV9Pulse 3.5s ease-in-out infinite; }
+.home.hero-enhanced.hero-v12 .hero-v12-art-header i { display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;background:#39ff14;box-shadow:0 0 9px #39ff14;animation:heroV9Pulse 3.5s ease-in-out infinite; }
 .home.hero-enhanced.hero-v12 .hero-v12-visual { padding:12px clamp(4px,3vw,36px); animation:heroV12Settle .6s ease-out both; }
 .home.hero-enhanced.hero-v12 .hero-v12-visual svg { display:block;width:100%;height:auto;max-height:340px;overflow:hidden; }
 .home.hero-enhanced.hero-v12 .hero-v12-grid { stroke:#b6f98a;stroke-width:.6;opacity:.10; }
 .home.hero-enhanced.hero-v12 .hero-v12-wave { stroke-width:1.45;opacity:var(--wave-opacity);animation:heroV12Wave 7s ease-in-out infinite alternate;animation-delay:calc(var(--phase)*-.4s); }
-.home.hero-enhanced.hero-v12 .hero-v12-travel { stroke:#e0ffc7;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:5 95;animation:heroV12Travel 6s linear infinite;animation-delay:calc(var(--phase,0)*-1s); }
+.home.hero-enhanced.hero-v12 .hero-v12-travel { stroke:#39ff14;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:5 95;animation:heroV12Travel 6s linear infinite;animation-delay:calc(var(--phase,0)*-1s); }
 .home.hero-enhanced.hero-v12 .hero-v12-orbit { stroke-width:1.2;opacity:.5; }
 .home.hero-enhanced.hero-v12 .hero-v12-core { stroke-width:1.4;fill:#b6f98a0c;animation:heroV12Core 4s ease-in-out infinite; }
 .home.hero-enhanced.hero-v12 .hero-v12-core.inner { animation-delay:-2s; }
@@ -1666,7 +1666,7 @@
 
 /* V16: additive features for the original Aurora V13 layout. */
 #home.hero-v16 {
-  --h16-text:#edf6ee; --h16-muted:#aec4b4; --h16-accent:#b6f98a; --h16-line:#b6f98a40;
+  --h16-text:#edf6ee; --h16-muted:#aec4b4; --h16-accent:#39ff14; --h16-line:#b6f98a40;
   --h16-inner:#101d17; --h16-panel:#182a21; --h16-tint:#263e2d; --h16-on-accent:#14251a;
   color-scheme:dark;
 }
