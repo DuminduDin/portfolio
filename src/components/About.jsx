@@ -79,6 +79,26 @@ function CertificateGallery({ paused }) {
     if (selected && dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal();
   }, [selected]);
   const close = () => dialogRef.current?.close();
+  const trackRef = React.useRef(null);
+  const [active, setActive] = React.useState(0);
+  // Scroll position that puts slide `index` in the middle of the track.
+  const centreOf = index => {
+    const track = trackRef.current;
+    const slide = track.children[index];
+    return slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2;
+  };
+  const updateActive = () => {
+    const { scrollLeft, children } = trackRef.current;
+    let nearest = 0;
+    for (let i = 1; i < children.length; i++) {
+      if (Math.abs(centreOf(i) - scrollLeft) < Math.abs(centreOf(nearest) - scrollLeft)) nearest = i;
+    }
+    setActive(nearest);
+  };
+  const goTo = index => {
+    const still = paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    trackRef.current.scrollTo({ left: centreOf(index), behavior: still ? 'auto' : 'smooth' });
+  };
   return (
     <section className="ag-credentials" aria-labelledby="ag-cert-heading">
       <div className="ag-detail-heading">
@@ -86,9 +106,10 @@ function CertificateGallery({ paused }) {
         <span className="ag-cert-count"><span className="ag-dot" aria-hidden="true"/> {certificates.length} credentials</span>
       </div>
       <p className="ag-cert-intro">A collection of my cybersecurity learning milestones, course completions and hands-on CTF experiences.</p>
-      <div className="ag-cert-grid">
+      <ul className="ag-flow" ref={trackRef} onScroll={updateActive} tabIndex={0} aria-label="Certificates, scroll sideways to browse">
         {certificates.map((cert, index) => (
-          <article className="ag-detail-panel ag-cert-card" key={cert.id} style={{'--cert-delay': `${index * -1.7}s`}} onMouseMove={event => { if (!paused) trackPointer(event); }}>
+          <li className="ag-flow-slide" key={cert.id}><div className="ag-flow-motion">
+          <article className="ag-detail-panel ag-cert-card" style={{'--cert-delay': `${index * -1.7}s`}} onMouseMove={event => { if (!paused) trackPointer(event); }}>
             <div className="ag-cert-top"><span className="ag-detail-meta">CREDENTIAL / 0{index + 1}</span><span className="ag-cert-type">{cert.type}</span></div>
             <button type="button" className="ag-cert-image" onClick={event => open(cert, event)} aria-label={`View certificate: ${cert.title}`}>
               <img src={certificateImage(cert.image)} alt={`${cert.title} certificate issued by ${cert.issuer}`} loading="lazy" decoding="async" />
@@ -101,7 +122,13 @@ function CertificateGallery({ paused }) {
               {cert.verificationUrl ? <a className="ag-verify" href={cert.verificationUrl} target="_blank" rel="noopener noreferrer">Verify credential <span aria-hidden="true">↗</span></a> : <p className="ag-verification-note">Reference {cert.reference} · Verification link not yet added</p>}
             </div>
           </article>
+          </div></li>
         ))}
+      </ul>
+      <div className="ag-flow-nav">
+        <button type="button" onClick={() => goTo(active - 1)} disabled={active === 0} aria-label="Previous certificate">←</button>
+        <span aria-live="polite">{active + 1} / {certificates.length}</span>
+        <button type="button" onClick={() => goTo(active + 1)} disabled={active === certificates.length - 1} aria-label="Next certificate">→</button>
       </div>
       <p className="ag-cert-note">Original course and CTF credentials are displayed as issued. The Cisco verification link comes from its printed QR code; other verification links can be added when available. Credential status has not been independently checked.</p>
       <dialog ref={dialogRef} className="ag-cert-dialog" aria-labelledby="ag-cert-dialog-title" onClose={() => { setSelected(null); triggerRef.current?.focus(); }} onClick={event => { if (event.target === event.currentTarget) close(); }}>
