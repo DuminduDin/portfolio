@@ -63,6 +63,7 @@ const certificates = [
   { id: 'full-stack-java-development', title: 'Getting Started with Full Stack Java Development', issuer: 'Simplilearn SkillUp', type: 'Course completion', date: '7 December 2026', description: 'Gained introductory knowledge of full-stack Java development and strengthened foundational skills in building web applications. This certificate recognizes course completion.', image: 'simplilearn-full-stack-java-development.webp', reference: '11130273', verificationUrl: 'https://simpli-web.app.link/e/i26Bt7HoF8b' },
   { id: 'superman', title: 'Superman CTF Challenge', issuer: 'CodeRed', type: 'CTF completion', date: 'November 2026', detail: '1 CPE credit', description: 'Successfully completed the Superman capture-the-flag challenge and achieved a passing score.', image: 'codered-superman-ctf.webp', reference: '227', verificationUrl: '' },
   { id: 'ai-red-teaming', title: 'Hackerverse CTF — AI Red Teaming', issuer: 'EC-Council', type: 'CTF participation', date: '28 October 2026', detail: 'Apprentice level · 1 CPE credit', description: 'Participated in the Hackerverse CTF competition and engaged in hands-on cybersecurity challenges at Apprentice level.', image: 'eccouncil-ai-red-teaming.webp', reference: '3230', verificationUrl: '' },
+  { id: 'web-design-beginners', title: 'Web Design for Beginners', issuer: 'CODL, University of Moratuwa', type: 'Course participation', detail: 'Online learning programme', description: 'Participated in an online learning programme conducted by the Department of Information Technology, Faculty of Information Technology, University of Moratuwa.', image: 'uom-web-design-for-beginners.webp', reference: 'O3I9MHtx0B', verificationUrl: 'https://open.uom.lk/lms/mod/customcert/verify_certificate.php?code=O3I9MHtx0B&qrcode=1' },
 ];
 
 const certificateImage = filename => `${import.meta.env.BASE_URL}images/certificates/${filename}`;
@@ -105,7 +106,7 @@ function CertificateGallery({ paused }) {
         <div><p className="ag-micro">05 / CERTIFICATES &amp; ACHIEVEMENTS</p><h3 id="ag-cert-heading">Learning beyond the classroom.</h3></div>
         <span className="ag-cert-count"><span className="ag-dot" aria-hidden="true"/> {certificates.length} credentials</span>
       </div>
-      <p className="ag-cert-intro">A collection of my cybersecurity learning milestones, course completions and hands-on CTF experiences.</p>
+      <p className="ag-cert-intro">A collection of my cybersecurity and web design learning, courses and hands-on CTF experiences.</p>
       <ul className="ag-flow" ref={trackRef} onScroll={updateActive} tabIndex={0} aria-label="Certificates, scroll sideways to browse">
         {certificates.map((cert, index) => (
           <li className="ag-flow-slide" key={cert.id}><div className="ag-flow-motion">
@@ -116,7 +117,7 @@ function CertificateGallery({ paused }) {
               <span className="ag-cert-scan" aria-hidden="true"/><span className="ag-cert-expand" aria-hidden="true">↗</span>
             </button>
             <div className="ag-cert-copy"><span className="ag-cert-issuer">{cert.issuer}</span><h4>{cert.title}</h4><p>{cert.description}</p></div>
-            <div className="ag-cert-meta"><span>{cert.date}</span><span>{cert.detail}</span></div>
+            <div className="ag-cert-meta">{cert.date && <span>{cert.date}</span>}<span>{cert.detail}</span></div>
             <div className="ag-cert-actions">
               <button type="button" className="ag-cert-view" onClick={event => open(cert, event)}>View certificate <span aria-hidden="true">↗</span></button>
               {cert.verificationUrl ? <a className="ag-verify" href={cert.verificationUrl} target="_blank" rel="noopener noreferrer">Verify credential <span aria-hidden="true">↗</span></a> : <p className="ag-verification-note">Reference {cert.reference} · Verification link not yet added</p>}
@@ -130,12 +131,12 @@ function CertificateGallery({ paused }) {
         <span aria-live="polite">{active + 1} / {certificates.length}</span>
         <button type="button" onClick={() => goTo(active + 1)} disabled={active === certificates.length - 1} aria-label="Next certificate">→</button>
       </div>
-      <p className="ag-cert-note">Original course and CTF credentials are displayed as issued. The Cisco verification link comes from its printed QR code; other verification links can be added when available. Credential status has not been independently checked.</p>
+      <p className="ag-cert-note">Original course and CTF credentials are displayed as issued. The Cisco and University of Moratuwa verification links come from their printed QR codes; other verification links can be added when available. Credential status has not been independently checked.</p>
       <dialog ref={dialogRef} className="ag-cert-dialog" aria-labelledby="ag-cert-dialog-title" onClose={() => { setSelected(null); triggerRef.current?.focus(); }} onClick={event => { if (event.target === event.currentTarget) close(); }}>
         {selected && <div className="ag-cert-dialog-inner">
           <div className="ag-cert-dialog-top"><div><span className="ag-micro">{selected.issuer} / {selected.type}</span><h3 id="ag-cert-dialog-title">{selected.title}</h3></div><button type="button" className="ag-cert-close" onClick={close} aria-label="Close certificate preview" autoFocus>×</button></div>
           <img src={certificateImage(selected.image)} alt={`${selected.title} certificate, full size`} />
-          <div className="ag-cert-dialog-bottom"><span>{selected.date} · {selected.detail}</span><a href={certificateImage(selected.image)} target="_blank" rel="noopener noreferrer">Open original image ↗</a>{selected.verificationUrl && <a href={selected.verificationUrl} target="_blank" rel="noopener noreferrer">Verify credential ↗</a>}</div>
+          <div className="ag-cert-dialog-bottom"><span>{[selected.date, selected.detail].filter(Boolean).join(' · ')}</span><a href={certificateImage(selected.image)} target="_blank" rel="noopener noreferrer">Open original image ↗</a>{selected.verificationUrl && <a href={selected.verificationUrl} target="_blank" rel="noopener noreferrer">Verify credential ↗</a>}</div>
         </div>}
       </dialog>
     </section>
@@ -158,7 +159,7 @@ function LearningTimeline() {
       {['All','Education','Courses','Competitions'].map(category => <button key={category} type="button" aria-pressed={filter === category} onClick={() => setFilter(category)}>{category}</button>)}
     </div>
     <ol className="ag-timeline" key={filter}>
-      {visible.map(item => <li key={item.id}><details className="ag-timeline-card"><summary><div><span className="ag-detail-meta">{item.date} · {item.category}</span><h4>{item.title}</h4><p>{item.organization}</p></div><span className="ag-timeline-plus" aria-hidden="true">+</span></summary><div className="ag-timeline-content"><p>{item.text}</p>{item.detail && <span className="ag-project-type">{item.detail}</span>}</div></details></li>)}
+      {visible.map(item => <li key={item.id}><details className="ag-timeline-card"><summary><div><span className="ag-detail-meta">{[item.date, item.category].filter(Boolean).join(' · ')}</span><h4>{item.title}</h4><p>{item.organization}</p></div><span className="ag-timeline-plus" aria-hidden="true">+</span></summary><div className="ag-timeline-content"><p>{item.text}</p>{item.detail && <span className="ag-project-type">{item.detail}</span>}</div></details></li>)}
     </ol>
   </section>;
 }

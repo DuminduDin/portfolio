@@ -13,7 +13,7 @@ export const skillGroups = [
     item("C++", levels[1], "Object-oriented programming and algorithm exercises."),
     item("Java", levels[1], "Java and compiler practical activities."),
     item("TypeScript", levels[2], "Building familiarity with typed JavaScript.") ] },
-  { id: "frontend", title: "Frontend Development", icon: "palette", subtitle: "Responsive, accessible and reusable interfaces.", skills: [
+  { id: "frontend", title: "Frontend Development", icon: "browser", subtitle: "Responsive, accessible and reusable interfaces.", skills: [
     item("React.js", levels[0], "Reusable components in the personal portfolio."),
     item("HTML & CSS", levels[0], "Responsive layouts and custom styling."),
     item("Responsive Design", levels[0], "Desktop and mobile portfolio layouts."),
@@ -78,8 +78,8 @@ function SkillIcon({ name }) {
       return <svg {...common}><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9h8M12 9v9M9 18h6"/></svg>;
     case "zap":
       return <svg {...common}><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></svg>;
-    case "palette":
-      return <svg {...common}><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1"/><circle cx="13" cy="7" r="1"/><circle cx="17" cy="12" r="1"/><path d="M12 21c-2-3 2-3 2-6 0-2-3-2-4 0"/></svg>;
+    case "browser":
+      return <svg {...common}><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M10 12.5l-2.5 2 2.5 2M14 12.5l2.5 2-2.5 2"/></svg>;
     case "server":
       return <svg {...common}><rect x="4" y="3" width="16" height="8" rx="2"/><rect x="4" y="13" width="16" height="8" rx="2"/><path d="M8 7h.01M8 17h.01M12 7h5M12 17h5"/></svg>;
     case "globe":
@@ -103,14 +103,24 @@ function SkillIcon({ name }) {
   }
 }
 
-function SkillCard({ group, skills }) {
-  return <article className="sk6-card">
-    <div className="sk6-card-top"><span className="sk6-icon"><SkillIcon name={group.icon}/></span><span className="sk6-count">{skills.length} skills</span></div>
+function SkillCard({ group, skills, searching }) {
+  const [picked, setPicked] = React.useState(undefined);
+  // With a search that leaves one match, show its description without a tap.
+  const name = picked === undefined && searching && skills.length === 1 ? skills[0].name : picked;
+  const open = skills.find(skill => skill.name === name);
+  const panelId = `sk6-detail-${group.id}`;
+  return <article className="sk6-card" data-group={group.id}>
+    <div className="sk6-card-top"><span className="sk6-icon"><SkillIcon name={group.icon}/></span><span className="sk6-count">{skills.length} {skills.length === 1 ? "skill" : "skills"}</span></div>
     <h3>{group.title}</h3><p className="sk6-subtitle">{group.subtitle}</p>
-    <ul className="sk6-list">{skills.map(skill => <li key={skill.name}>
-      <div className="sk6-row"><strong>{skill.name}</strong><span className="sk6-level" data-level={skill.level}><i aria-hidden="true"/>{skill.level}</span></div>
-      <p>{skill.detail}</p>
+    <ul className="sk6-chips">{skills.map(skill => <li key={skill.name}>
+      <button type="button" className="sk6-chip" data-level={skill.level} aria-expanded={open === skill} aria-controls={panelId} onClick={() => setPicked(open === skill ? null : skill.name)}>
+        <i aria-hidden="true"/>{skill.name}<span className="sk6-sr">, {skill.level}</span>
+      </button>
     </li>)}</ul>
+    <div id={panelId} className="sk6-detail" aria-live="polite">{open && <div key={open.name}>
+      <div className="sk6-row"><strong>{open.name}</strong><span className="sk6-level" data-level={open.level}><i aria-hidden="true"/>{open.level}</span></div>
+      <p>{open.detail}</p>
+    </div>}</div>
   </article>;
 }
 
@@ -149,7 +159,8 @@ export default class Skills extends React.Component {
           <div className="sk6-tabs" role="group" aria-label="Skill category">{[{id:"all",title:"All categories"}, ...skillGroups].map(group => <button key={group.id} type="button" aria-pressed={category === group.id} onClick={() => this.setState({category:group.id})}>{group.title}</button>)}</div>
           <p className="sk6-results" role="status">Showing {count} of {all.length} skills across {shown.length} {shown.length === 1 ? "category" : "categories"}</p>
         </div>
-        <div className="sk6-card-grid">{shown.map(group => <SkillCard key={group.id} group={group} skills={group.skills}/>)}</div>
+        <p className="sk6-hint">Tap a skill to see where I have used or practised it.</p>
+        <div className={`sk6-card-grid${shown.length === skillGroups.length ? " sk6-bento" : ""}`}>{shown.map(group => <SkillCard key={group.id} group={group} skills={group.skills} searching={term !== ""}/>)}</div>
         {!count && <div className="sk6-empty"><h3>No matching skills</h3><p>Try a different search or reset the filters.</p><button className="sk6-small" type="button" onClick={this.reset}>Show all skills</button></div>}
         <p className="sk6-note">Experience labels are personal self-assessments, not certifications or measured proficiency scores.</p>
         <div className="sk6-footer"><div><span className="sk6-kicker">FROM KNOWLEDGE TO PRACTICE</span><h3>See the skills in action.</h3><p>Explore the projects behind my learning journey.</p></div><a href="#projects">Explore my projects <span aria-hidden="true">↗</span></a></div>
